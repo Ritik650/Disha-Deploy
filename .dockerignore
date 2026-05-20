@@ -1,0 +1,31 @@
+# Keep the build context (and image) lean.
+# NOTE: data/ is intentionally NOT ignored — the frozen artifacts must ship.
+
+# Node / frontend build leftovers (frontend is rebuilt in stage 1)
+app/web/node_modules
+app/web/dist
+**/node_modules
+
+# Python caches / build
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+*.egg-info
+build
+dist
+
+# VCS / editor / OS
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+.DS_Store
+
+# Local runtime droppings
+.api.pid
+.web.pid
+
+# Docs/notebooks not needed at runtime (kept in repo, excluded from image)
+notebooks

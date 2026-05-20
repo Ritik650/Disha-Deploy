@@ -26,6 +26,18 @@ make demo         # API on :8000 + rep-app/dashboard on :5173
 docker compose up --build
 ```
 
+### Option B2 — Production single-container (one public URL)
+
+```bash
+docker build -f Dockerfile.deploy -t disha .
+docker run -p 8000:8000 disha     # → http://localhost:8000/ (dashboard + /rep + /api)
+```
+
+This image has FastAPI serve both the API (`/api/*`) and the built React SPA
+from one process — no dev server, no CORS. It's what gets deployed.
+**One-click cloud deploy: see [`DEPLOY.md`](DEPLOY.md)** (Render Blueprint via
+`render.yaml`; the same image also runs on Fly.io / Railway / HF Spaces).
+
 ### Option C — manual (any OS)
 
 ```bash
@@ -133,7 +145,7 @@ The adversarial-test template (used per-layer from L2 onward):
 
 - **Team:** _TBD — to be filled in by team lead before submission._
 - **Members + contact:** _TBD._
-- **Demo deploy:** _TBD (Vercel/Render link if hosted)._
+- **Demo deploy:** Render single-container — see [`DEPLOY.md`](DEPLOY.md). _Paste the live `https://<app>.onrender.com` URL here after first deploy._
 - **Source archive:** `disha.zip` (this repo, packaged).
 
 ---

@@ -1,0 +1,38 @@
+# Disha — production single-container image.
+# Stage 1 builds the React/Vite frontend; stage 2 runs FastAPI serving both
+# the API (/api/*) and the built SPA (/) from one process.
+#
+# Build locally:   docker build -f Dockerfile.deploy -t disha .
+# Run locally:     docker run -p 8000:8000 disha   →  http://localhost:8000/
+# On Render:       runtime=docker, dockerfilePath=./Dockerfile.deploy (see render.yaml)
+
+# ── Stage 1: build the frontend ───────────────────────────────────────────────
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY app/web/package.json app/web/package-lock.json ./
+RUN npm install --no-audit --no-fund
+COPY app/web/ ./
+RUN npm run build          # → /web/dist
+
+# ── Stage 2: python runtime ───────────────────────────────────────────────────
+FROM python:3.13-slim
+WORKDIR /app
+
+# Python deps first (cached unless pyproject changes)
+COPY pyproject.toml ./
+COPY disha/ ./disha/
+RUN pip install --no-cache-dir -e .
+
+# Frozen data artifacts (raw CSVs + processed parquets/json + cached weather).
+# Everything the API serves is precomputed and committed, so the image runs
+# fully offline — no build-time pipeline, no outbound calls.
+COPY data/ ./data/
+
+# Built SPA from stage 1, placed where disha.api.server expects it
+# (_ROOT/app/web/dist, i.e. /app/app/web/dist).
+COPY --from=web /web/dist ./app/web/dist
+
+# Render (and most PaaS) inject $PORT; default to 8000 for local runs.
+ENV PORT=8000
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn disha.api.server:root --host 0.0.0.0 --port ${PORT:-8000}"]

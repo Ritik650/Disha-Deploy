@@ -1,0 +1,15 @@
+# Render Blueprint — one-click deploy of the Disha single-container app.
+# In the Render dashboard:  New +  →  Blueprint  →  pick this repo.
+# Render reads this file, builds Dockerfile.deploy, and serves it publicly.
+services:
+  - type: web
+    name: disha
+    runtime: docker
+    dockerfilePath: ./Dockerfile.deploy
+    plan: free
+    region: singapore        # closest free region to India; change if you like
+    healthCheckPath: /api/health
+    autoDeploy: true          # redeploy on every push to the connected branch
+    envVars:
+      - key: PORT
+        value: "8000"
